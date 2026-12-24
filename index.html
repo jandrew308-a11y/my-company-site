@@ -1,0 +1,179 @@
+<!DOCTYPE html>
+<html lang="ko"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>취준생 기업분석 노트</title>
+<meta name="description" content="산업별 시가총액 순위에서 기업을 골라 DART 재무제표로 분석하고 경쟁사와 비교하는 사이트">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1116);--ink:light-dark(#111418,#f1f3f5);--sub:light-dark(#555c66,#a9b1bc);--line:light-dark(#dfe2e6,#2b313a);--blue:light-dark(#0a5cff,#5c93ff);--red:light-dark(#d91f1a,#ff6b64);--amber:#ffb400;--soft:light-dark(#eef4ff,#172135);--on:light-dark(#fff,#0e1116)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 "IBM Plex Sans KR","Apple SD Gothic Neo","Malgun Gothic",sans-serif;overflow-x:clip;word-break:keep-all;overflow-wrap:anywhere}
+.w{max-width:1080px;margin:auto;padding-inline:max(16px,4vw)}
+h1{font-size:clamp(28px,5vw,42px);line-height:1.2;margin:0 0 8px}h2{font-size:23px;line-height:1.35;margin:40px 0 12px}h3{font-size:17px;margin:0}
+p{margin:0 0 12px;max-width:44em}small,.s{font-size:14px;color:var(--sub)}a{color:var(--blue)}
+button,input,textarea{font:inherit;color:inherit}button{cursor:pointer}
+:focus-visible{outline:3px solid var(--amber);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:#0a5cff;color:#fff;padding:26px 0 22px}header p{margin:0;color:#fff}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding:16px 0 10px}
+.tabs button{flex:none;min-height:44px;padding:0 16px;border:2px solid var(--line);border-radius:22px;background:none}
+.tabs [aria-pressed=true]{background:var(--blue);border-color:var(--blue);color:var(--on);font-weight:700}
+.row{display:grid;grid-template-columns:34px 1fr auto;gap:2px 10px;width:100%;text-align:left;background:none;border:0;border-bottom:1px solid var(--line);padding:14px 0;align-items:center}
+.row:hover{background:var(--soft)}
+.row b{font-size:18px}.row .n{font-size:20px;font-weight:700;color:var(--blue)}.row .c{font-weight:600}
+.row .t{grid-column:2/4}.bar{display:block;height:10px;background:var(--blue);border-radius:5px;min-width:3px}.bar.neg{background:var(--red)}.bar.dim{opacity:.38}
+</style>
+<header><div class="w"><h1>기업분석 노트</h1><p>산업을 고르고, 시총 순위에서 기업을 골라 숫자를 읽어 보세요.</p></div></header>
+<main class="w">
+<section id="home"><nav class="tabs" id="secs" aria-label="산업"></nav>
+<h2 id="st"></h2><p class="s" id="sn"></p><div id="list"></div></section>
+<style>
+.back{min-height:44px;border:0;background:none;color:var(--blue);padding:0;margin-top:12px;font-weight:600}
+.stops{display:grid;grid-template-columns:repeat(3,1fr);margin:18px 0 8px;position:relative}
+.stops::before{content:"";position:absolute;left:16.6%;right:16.6%;top:13px;height:6px;background:var(--blue)}
+.stops button{position:relative;border:0;background:none;padding:0;min-height:58px}
+.stops button::before{content:"";display:block;width:32px;height:32px;margin:0 auto 4px;border:6px solid var(--blue);border-radius:50%;background:var(--bg)}
+.stops [aria-pressed=true]{font-weight:700}.stops [aria-pressed=true]::before{background:var(--amber)}
+.find{font-size:clamp(22px,4vw,30px);line-height:1.35;font-weight:700;margin:16px 0}
+.yrs{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:26px}
+.y{display:grid;grid-template-columns:44px 1fr 84px;gap:8px;align-items:center;font-size:15px;margin-top:8px}.y span:last-child{text-align:right;font-weight:600}
+.k{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:0 28px}.k>div{border-top:2px solid var(--ink);padding:10px 0 18px}.k strong{display:block;font-size:28px;line-height:1.25}
+.q{padding:18px 0;border-top:1px solid var(--line)}.q p{margin:6px 0}.q .iq{background:var(--soft);padding:10px 14px;border-radius:8px}
+.g{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}label{display:block;font-weight:600;font-size:15px}
+input,textarea{display:block;width:100%;min-height:44px;padding:9px 11px;margin-top:4px;border:1.5px solid var(--sub);border-radius:8px;background:var(--bg);font-weight:400;font-size:16px}textarea{min-height:120px;resize:vertical}
+.pick{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:8px}.pick button{min-height:44px;padding:0 14px;border:2px solid var(--line);border-radius:8px;background:none}.pick [aria-pressed=true]{border-color:var(--blue);background:var(--soft);font-weight:700}
+.cm{margin-top:24px}.cm .y{grid-template-columns:96px 1fr 84px}
+footer{border-top:1px solid var(--line);margin-top:48px;padding:20px 0 48px}
+</style>
+<section id="co" hidden><button class="back" id="back"></button>
+<h1 id="cn"></h1><p class="s" id="cd"></p>
+<nav class="stops" id="stops" aria-label="분석 단계"><button data-v="">숫자 읽기</button><button data-v="vs">경쟁사 비교</button><button data-v="note">내 노트</button></nav>
+<div id="v"></div></section>
+<footer class="s"><p>시가총액: 2026년 12월 23일 종가, 한국거래소 자료(FinanceData 공개 데이터). 보통주 기준이며 우선주는 뺐습니다. 산업 분류는 이 사이트가 직접 묶은 것으로, 지주회사와 겸업 기업은 빠질 수 있습니다.</p>
+<p>재무 수치: 금융감독원 OpenDART의 2025년 사업보고서. DART가 연결되지 않으면 13개 기업은 <a href="https://stockanalysis.com/list/korea-stock-exchange/">StockAnalysis</a> 숫자를 보여 줍니다. 자동으로 뽑은 숫자이니 자소서나 면접에 쓰기 전 <a href="https://dart.fss.or.kr/">DART</a> 원문과 맞춰 보세요. 시가총액은 자동으로 바뀌지 않습니다. 취업 준비용이며 투자 권유가 아닙니다.</p></footer>
+</main>
+<script>
+{
+const SEC=[{"id":"semi","n":"반도체","co":[["005930","삼성전자",1052.33],["000660","SK하이닉스",832.609],["042700","한미반도체",16.032],["036930","주성엔지니어링",6.535],["058470","리노공업",3.994],["039030","이오테크닉스",3.628],["403870","HPSP",3.465],["240810","원익IPS",3.441]]},{"id":"auto","n":"자동차","co":[["005380","현대차",63.787],["000270","기아",42.555],["012330","현대모비스",40.15],["161390","한국타이어앤테크놀로지",8.039],["018880","한온시스템",4.002],["007340","DN오토모티브",2.955],["437730","삼현",2.466],["005850","에스엘",2.406]]},{"id":"food","n":"식품","co":[["003230","삼양식품",8.527],["271560","오리온",4.617],["097950","CJ제일제당",2.809],["026960","동서",2.507],["004370","농심",2.117],["006040","동원산업",1.757],["280360","롯데웰푸드",1.353],["007310","오뚜기",1.246]]},{"id":"beauty","n":"화장품","co":[["278470","에이피알",11.157],["090430","아모레퍼시픽",8.002],["192820","코스맥스",4.006],["051900","LG생활건강",3.564],["161890","한국콜마",3.13],["257720","실리콘투",1.905],["483650","달바글로벌",1.775],["241710","코스메카코리아",1.216]]},{"id":"battery","n":"2차전지","co":[["373220","LG에너지솔루션",81.666],["006400","삼성SDI",33.49],["003670","포스코퓨처엠",15.361],["247540","에코프로비엠",10.331],["066970","엘앤에프",2.803],["020150","롯데에너지머티리얼즈",2.328],["450080","에코프로머티",2.078]]},{"id":"bio","n":"바이오·제약","co":[["207940","삼성바이오로직스",69.345],["068270","셀트리온",49.792],["196170","알테오젠",12.562],["326030","SK바이오팜",6.852],["128940","한미약품",5.669],["000100","유한양행",5.536],["000250","삼천당제약",4.368],["310210","보로노이",3.994]]},{"id":"internet","n":"인터넷·게임","co":[["035420","NAVER",24.787],["035720","카카오",13.512],["259960","크래프톤",9.06],["036570","NC",3.947],["251270","넷마블",2.558],["181710","NHN",2.324],["263750","펄어비스",1.819],["462870","시프트업",1.697]]},{"id":"ship","n":"조선","co":[["329180","HD현대중공업",29.337],["009540","HD한국조선해양",19.144],["042660","한화오션",16.179],["010140","삼성중공업",14.168],["443060","HD현대마린솔루션",9.124],["082740","한화엔진",2.503]]},{"id":"defense","n":"방산·항공우주","co":[["012450","한화에어로스페이스",37.899],["272210","한화시스템",13.281],["047810","한국항공우주",10.625],["079550","LIG디펜스앤에어로스페이스",9.537],["064350","현대로템",7.836]]},{"id":"build","n":"건설","co":[["028050","삼성E&A",14.112],["000720","현대건설",10.044],["047040","대우건설",4.816],["006360","GS건설",2.713],["375500","DL이앤씨",1.993],["294870","IPARK현대산업개발",1.766]]},{"id":"retail","n":"유통","co":[["004170","신세계",2.749],["282330","BGF리테일",2.451],["023530","롯데쇼핑",2.144],["139480","이마트",1.916],["007070","GS리테일",1.781],["069960","현대백화점",1.73]]},{"id":"telecom","n":"통신","co":[["017670","SK텔레콤",15.615],["030200","KT",11.946],["032640","LG유플러스",6.282]]}];
+// 연도별 [매출, 매출총이익, 영업이익, 순이익, 순현금, 영업현금흐름, 설비투자] 백만원
+const FIN={"005930":{"y":[[258935494,78546914,6566976,14473401,79721266,44137427,-57611292],[300870903,114308635,32725961,33621363,93321606,72982621,-51406355],[333605938,131370425,43601051,44260956,100607975,85315148,-47522179]],"t":[485272032,278956986,178964931,135264683,167590307,196729338,-51925780],"e":"2026년 6월"},"000660":{"y":[[32765719,-533448,-7730313,-9112428,-23723638,4278191,-8325138],[66192960,31828146,23467319,19788681,-11250437,29795885,-15945534],[97146675,58690790,47206319,42919287,10379664,53373126,-27518924]],"t":[269337169,208415610,200656283,188904587,96337190,166496050,-42869216],"e":"2026년 9월"},"042700":{"y":[[159009,79200,34571,267168,178920,44991,-27531],[558917,314298,255392,152614,101609,141364,-53537],[576685,331939,251181,214008,274664,228627,-74621]],"t":[566093,340004,257234,191258,139383,121844,-88127],"e":"2026년 9월"},"005380":{"y":[[162663579,33484396,15126901,11961717,-96806866,-2518760,-7070758],[175231153,35749207,14239592,12526691,-127453162,-5661641,-8061333],[186254472,34216836,11467851,9445987,-150115708,-5991270,-8366764]],"t":[187103047,31918206,9738185,6098115,-95235647,621311,-8008208],"e":"2026년 9월"},"000270":{"y":[[99808420,22540849,11610599,8776970,16533965,11296526,-2335160],[107448752,24679187,12667139,9772957,18464993,12564368,-3485121],[114140919,22415153,9078148,7560983,19383778,9054140,-3764508]],"t":[119312710,22301446,8138444,7058195,21294512,10868500,-4146876],"e":"2026년 6월"},"012330":{"y":[[59254361,6762174,2295982,3422616,6452126,5342631,-1801887],[57236995,8062628,3073743,4055463,7085784,4252694,-2204080],[61118127,8829921,3357582,3655627,8145631,4472515,-1347770]],"t":[63006445,9337625,3622533,3300801,8581132,4278543,-1382108],"e":"2026년 9월"},"003230":{"y":[[1192915,416192,147250,126262,-100077,168100,-44997],[1728015,722658,344749,271985,-23144,357905,-228450],[2351785,1052307,524067,389437,-124140,309287,-452220]],"t":[2754409,1225346,623304,487604,82439,448349,-227409],"e":"2026년 6월"},"271560":{"y":[[2912358,1127411,492390,376647,1067726,436962,-166473],[3104339,1196175,542297,524593,1022821,651588,-106937],[3332443,1223326,558257,382705,1266951,537328,-122556]],"t":[3671263,1349022,616459,371592,898314,634477,-342835],"e":"2026년 9월"},"097950":{"y":[[29023473,6052577,1291582,385927,-9060049,2444760,-1142745],[27239748,6154591,1452068,132271,-10176718,2255253,-1001634],[27342589,5908033,1233605,-524215,-10143741,2481608,-1631900]],"t":[28389424,6084857,1125437,-632147,-10905984,2257841,-1565627],"e":"2026년 6월"},"278470":{"y":[[523809,395208,104191,81546,110303,107841,-9659],[722754,543183,122510,107590,9623,79124,-45034],[1527345,1170142,365518,289655,178125,341046,-15411]],"t":[2681638,2082731,637931,467752,-98983,214277,-26433],"e":"2026년 9월"},"090430":{"y":[[3673964,2518899,108171,180102,729571,348228,-134545],[3885111,2746732,220481,593187,314491,334510,-81004],[4252820,3076071,335827,199588,731690,583840,-64618]],"t":[4604529,3369297,411834,240107,711820,482970,-79096],"e":"2026년 9월"},"051900":{"y":[[6804839,3612930,487163,124804,579974,659062,-152418],[6811919,3548972,459444,189135,831241,527630,-131143],[6355490,3133606,169609,-87664,983630,446433,-78879]],"t":[6284166,3145667,208230,-72932,1188989,492422,-73704],"e":"2026년 9월"},"192820":{"y":[[1777494,293002,114744,57137,-310644,231021,-86283],[2166090,417463,169388,85797,-460613,72966,-164916],[2398758,408298,195737,123064,-603988,86705,-186963]],"t":[2953698,498832,249811,217900,-1011027,98807,-304041],"e":"2026년 9월"}};
+const INFO={
+'005930':['메모리 반도체, 스마트폰, 가전, 디스플레이를 함께 만드는 종합 전자기업','사업부가 여러 개라 전체 숫자만 보면 원인이 안 보입니다. 사업보고서의 부문별 매출과 영업이익을 꼭 나눠 보세요.'],
+'000660':['D램, 낸드, HBM 등 메모리 반도체에 집중하는 기업','메모리 가격에 따라 적자와 큰 흑자를 오갑니다. 가격(P)과 판매량(Q) 중 무엇이 움직였는지가 핵심입니다.'],
+'042700':['HBM 제조에 쓰이는 TC 본더 등 반도체 장비를 만드는 기업','2023년은 순이익이 매출보다 큽니다. 본업이 아닌 영업외 이익 때문이므로 주석에서 금융수익 항목을 확인하세요.'],
+'005380':['완성차 판매와 자동차 할부금융을 함께 하는 기업','순차입금이 크고 영업현금흐름이 음수인 데는 할부금융 사업의 영향이 큽니다. 고객에게 빌려준 돈이 영업활동 유출로 잡히기 때문에 제조업체와 그대로 비교하면 안 됩니다.'],
+'000270':['현대차그룹의 완성차 기업','현대차와 달리 대형 금융 자회사를 연결하지 않아 현금흐름과 차입금 모습이 크게 다릅니다.'],
+'012330':['자동차 부품과 모듈, A/S 부품을 공급하는 기업','순이익에는 현대차 지분 등에서 나오는 지분법이익이 들어갑니다. 영업이익과 순이익의 차이를 설명해 보세요.'],
+'003230':['불닭볶음면을 앞세워 해외에서 성장한 라면 기업','설비투자가 크게 늘었던 시기입니다. 공장 증설이 매출과 감가상각비에 주는 영향을 생각해 보세요.'],
+'271560':['초코파이 등을 한국, 중국, 베트남, 러시아에서 파는 제과 기업','해외 법인 비중이 커서 환율과 국가별 실적을 나눠 보는 것이 중요합니다.'],
+'097950':['식품, 바이오, 물류(CJ대한통운)를 연결하는 종합 식품기업','2025년은 영업이익이 흑자인데 순이익은 적자입니다. 손상차손, 중단영업손익, 이자비용을 공시에서 확인하세요.'],
+'278470':['메디큐브 등 화장품과 뷰티 기기를 파는 기업','매출이 급증할 때는 재고와 매출채권이 함께 늘어 현금이 묶일 수 있습니다. 운전자본을 확인하세요.'],
+'090430':['설화수, 라네즈 등을 보유한 화장품 기업','2024년 순이익은 영업이익보다 훨씬 큽니다. 코스알엑스 인수와 관련된 회계 처리를 공시에서 확인하세요.'],
+'051900':['화장품, 생활용품, 음료 세 사업을 하는 기업','2025년은 영업이익이 줄고 순이익이 적자입니다. 어느 부문이 부진했는지, 손상차손이 있었는지 확인하세요.'],
+'192820':['다른 브랜드의 화장품을 대신 개발하고 생산하는 ODM 기업','공장과 운전자본에 돈이 들어가는 사업입니다. 브랜드 기업과 매출총이익률이 왜 다른지 설명해 보세요.']};
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const ALL={};SEC.forEach(s=>s.co.forEach((c,i)=>ALL[c[0]]={code:c[0],name:c[1],cap:c[2],rank:i+1,sec:s}));
+const won=m=>{const a=Math.abs(m)/100,g=m<0?'-':'';return g+(a>=1e4?(a/1e4).toFixed(a>=1e6?0:1).replace(/\B(?=(\d{3})+(?!\d))/g,',')+'조':Math.round(a).toLocaleString()+'억')};
+const cap=t=>t>=100?Math.round(t).toLocaleString()+'조':t.toFixed(1)+'조';
+const pc=x=>x==null||!isFinite(x)?'-':(x*100).toFixed(1)+'%',pp=x=>Math.abs(x*100).toFixed(1)+'%p';
+const Y=['2023','2024','2025'];
+
+// 내가 쓴 노트와 입력값은 지금 쓰는 브라우저에만 저장됩니다.
+let pend={};
+try{pend=JSON.parse(localStorage.getItem('note-pend')||'{}')}catch(e){}
+const D=c=>pend[c]||{};
+const msg=t=>{const e=$('sv');if(e)e.textContent=t};
+const put=(c,k,v)=>{(pend[c]=pend[c]||{})[k]=v;try{localStorage.setItem('note-pend',JSON.stringify(pend));msg('이 브라우저에 저장됨')}catch(e){msg('저장하지 못했어요. 글을 다른 곳에 복사해 두세요.')}};
+
+// DART에서 받아 온 숫자. live는 DART가 연결됐는지 나타냅니다.
+let live=false;const DART={},ERR={},WAIT={};
+function load(code){if(!live||DART[code]||ERR[code])return Promise.resolve();
+ return WAIT[code]=WAIT[code]||fetch('/api/dart?code='+code).then(async r=>{const j=await r.json();if(!r.ok)throw new Error(j.error);DART[code]=j}).catch(e=>{ERR[code]=e instanceof SyntaxError||e instanceof TypeError?'DART 숫자를 불러오지 못했습니다.':e.message}).finally(()=>delete WAIT[code])}
+const typing=()=>/^(INPUT|TEXTAREA)$/.test(document.activeElement?.tagName);
+fetch('/api/dart?ping=1').then(r=>r.json()).then(j=>{live=j.ready===true;if(live&&!typing())route()}).catch(()=>{});
+
+const num=v=>{const s=String(v??'').replace(/[,\s]/g,'');return s===''||isNaN(s)?null:+s};
+const usable=F=>F&&F.y[1][0]&&F.y[2][0]&&F.y[1][2]!=null&&F.y[2][2]!=null;
+const fin=c=>{if(usable(DART[c]))return DART[c];if(FIN[c])return FIN[c];const d=D(c),r=Y.map(y=>['rev','gp','op','ni','net','ocf','cx'].map(k=>{const n=num(d[k+y]);return n==null?null:n*100}));
+ return r[1][0]&&r[2][0]&&r[1][2]!=null&&r[2][2]!=null?{y:r}:null};
+const bars=(rows,f)=>{const m=Math.max(...rows.map(r=>Math.abs(r[1]||0)),1e-9);return rows.map(r=>`<div class="y"><span>${esc(r[0])}</span><span><i class="bar ${r[1]<0?'neg':''} ${r[2]?'dim':''}" style="width:${Math.abs(r[1]||0)/m*100}%"></i></span><span>${r[1]==null?'-':f(r[1])}</span></div>`).join('')};
+
+function insights(F){const [,p,r]=F.y,o=[],g=r[0]/p[0]-1,m=r[2]/r[0],m0=p[2]/p[0];
+ o.push(['매출',`2025년 매출은 ${won(r[0])}입니다. 전년보다 ${pc(Math.abs(g))} ${g>=0?'늘었습니다':'줄었습니다'}.`,'매출이 변한 이유를 가격, 판매량, 환율, 제품 구성으로 나눠 설명해 보세요.','사업보고서 > II. 사업의 내용 > 매출 및 수주상황']);
+ let t=`영업이익률이 ${pc(m0)}에서 ${pc(m)}로 ${pp(m-m0)} ${m>=m0?'올랐습니다':'내렸습니다'}.`;
+ if(r[1]!=null&&p[1]!=null){const a=r[1]/r[0]-p[1]/p[0],b=m-m0-a;t+=` 이 중 매출원가 비중의 영향이 ${a>=0?'+':'-'}${pp(a)}, 판매관리비 비중의 영향이 ${b>=0?'+':'-'}${pp(b)}입니다.`}
+ o.push(['수익성',t,'수익성 변화가 원가 때문인지 판관비 때문인지, 근거 계정을 들어 설명해 보세요.','재무제표 주석 > 비용의 성격별 분류, 판매비와관리비']);
+ if(r[3]!=null){const x=r[3]/r[2];o.push(['순이익',`순이익은 ${won(r[3])}, 영업이익은 ${won(r[2])}입니다. `+(r[2]>0&&r[3]<0?'본업은 흑자인데 최종 손익은 적자입니다. 영업외 손실이나 손상차손을 살펴봐야 합니다.':r[2]>0&&x>1?'순이익이 더 큽니다. 지분법이익이나 금융수익 같은 영업외 이익이 있었다는 뜻입니다.':r[2]>0&&x<.6?'차이가 큰 편입니다. 이자비용, 손상차손, 법인세를 살펴봐야 합니다.':'법인세와 금융비용을 고려하면 큰 어긋남은 없습니다.'),'영업이익과 순이익이 차이 나는 이유는 무엇인가요?','재무제표 주석 > 금융수익과 금융비용, 기타손익, 법인세'])}
+ if(r[5]!=null)o.push(['현금',`영업활동으로 ${r[5]>=0?`들어온 현금은 ${won(r[5])}입니다`:`나간 현금은 ${won(-r[5])}입니다`}. `+(r[3]!=null?(r[5]<r[3]?'장부상 순이익보다 적습니다. 매출채권이나 재고에 돈이 묶였는지 확인하세요.':'장부상 순이익보다 많습니다. 감가상각비처럼 현금이 나가지 않는 비용이 큰지 확인하세요.'):'')+(r[6]!=null?` 설비투자 금액은 ${won(-r[6])}입니다.`:''),'이익과 현금흐름이 다른 이유를 설명할 수 있나요?','연결현금흐름표 > 영업활동 현금흐름']);
+ return o}
+
+function from(c){const x=DART[c.code];if(x)return `<p class="s">출처: DART 2025년 사업보고서 ${x.kind==='CFS'?'연결':'별도'}재무제표. ${x.no?`<a href="https://dart.fss.or.kr/dsaf001/main.do?rcpNo=${esc(x.no)}">원문 보기</a>`:''}</p>`;
+ if(WAIT[c.code])return '<p class="s" role="status">DART에서 숫자를 가져오는 중입니다. 처음에는 시간이 조금 걸려요.</p>';
+ if(ERR[c.code])return `<p class="s"><b>${esc(ERR[c.code])}</b> ${FIN[c.code]?'대신 미리 넣어 둔 숫자를 보여 드립니다.':''}</p>`;
+ return FIN[c.code]?'<p class="s">출처: 미리 넣어 둔 StockAnalysis 숫자. DART가 연결되면 바뀝니다.</p>':''}
+function read(c){const F=fin(c.code),I=INFO[c.code],d=D(c.code),X=DART[c.code];let h=from(c);
+ if(F){const [,p,r]=F.y,g=r[0]/p[0]-1,m=r[2]/r[0],m0=p[2]/p[0];
+ h+=`<p class="find">2025년 매출은 ${pc(Math.abs(g))} ${g>=0?'늘고':'줄고'}, 영업이익률은 ${pc(m)}로 ${pp(m-m0)} ${m>=m0?'높아졌습니다':'낮아졌습니다'}</p>`;
+ if(I)h+=`<p><b>먼저 알아둘 점.</b> ${esc(I[1])}</p>`;
+ h+='<h2>3년 동안 얼마나 벌었나</h2><div class="yrs">'+[['매출',0],['영업이익',2],['순이익',3]].map(([n,i])=>`<div><h3>${n}</h3>${bars(Y.map((y,j)=>[y,F.y[j][i],j<2]),won)}</div>`).join('')+'</div>';
+ if(F.t){const t=F.t;h+=`<p style="margin-top:18px"><b>최근 1년(${F.e}까지 4개 분기 합계):</b> 매출 ${won(t[0])}, 영업이익 ${won(t[2])}, 순이익 ${won(t[3])}. 2025년 연간과 기간이 겹치므로 더하면 안 됩니다.</p>`}
+ const K=[['영업이익률',pc(m),'100원어치 팔아 본업에서 남긴 돈. 업종마다 기준이 다르니 경쟁사와 비교하세요.']];
+ if(r[1]!=null)K.unshift(['매출총이익률',pc(r[1]/r[0]),'매출에서 원가만 뺀 비율. 제품 자체의 힘을 보여 줍니다.']);
+ if(r[5]!=null)K.push(['영업현금흐름',won(r[5]),'본업에서 실제로 들어온 현금. 이익이 진짜 돈이 됐는지 봅니다.']);
+ if(r[5]!=null&&r[6]!=null)K.push(['잉여현금흐름',won(r[5]+r[6]),'영업현금흐름에서 설비투자를 뺀 돈. 배당과 빚 상환의 재원입니다.']);
+ if(r[4]!=null)K.push([r[4]>=0?'순현금':'순차입금',won(Math.abs(r[4])),r[4]>=0?'현금성 자산이 차입금보다 이만큼 많습니다.':'차입금이 현금성 자산보다 이만큼 많습니다.']);
+ h+='<h2>2025년 핵심 지표</h2><div class="k">'+K.map(k=>`<div><h3>${k[0]}</h3><strong>${k[1]}</strong><span class="s">${k[2]}</span></div>`).join('')+'</div>';
+ h+='<h2>숫자에서 면접 질문까지</h2>'+insights(F).map(x=>`<div class="q"><h3>${x[0]}</h3><p>${x[1]}</p><p class="iq"><b>면접 질문</b> ${x[2]}</p><small>확인할 곳: ${x[3]}</small></div>`).join('')}
+ else if(WAIT[c.code]){$('v').innerHTML=h;return}
+ else if(X)h+='<p class="find">DART에 비교할 매출이나 영업이익 숫자가 부족합니다</p><p>아직 매출이 거의 없는 기업이거나 계정 이름이 달라 찾지 못한 경우입니다. 아래에 직접 넣을 수 있습니다.</p>';
+ else h+='<p class="find">아직 재무 수치를 넣지 않은 기업입니다</p><p>DART에서 숫자를 찾아 아래에 넣으면 이 기업도 분석과 비교가 됩니다. 최소한 2024년과 2025년의 매출, 영업이익이 필요합니다.</p>';
+ if(!FIN[c.code]&&!usable(X))h+=`<h2>손익 숫자 입력 (단위: 억원)</h2>`+Y.slice().reverse().map(y=>`<h3 style="margin:18px 0 8px">${y}년</h3><div class="g">${[['rev','매출'],['gp','매출총이익'],['op','영업이익'],['ni','순이익'],['ocf','영업현금흐름']].map(k=>fld(k[0]+y,k[1],d)).join('')}</div>`).join('')+'<p style="margin-top:14px"><button class="back" id="calc">입력한 숫자로 분석하기</button></p>';
+ if(X)h+='<h2>빚은 감당할 만한가, 자본은 잘 쓰나</h2><div class="k" id="bs"></div><small id="sv" role="status"></small>';
+ else h+=`<h2>DART에서 직접 찾아보기</h2><p><a href="https://dart.fss.or.kr/">DART</a>에서 회사명을 검색해 2025년 사업보고서를 열고, III. 재무에 관한 사항 > 연결재무제표에서 네 숫자를 찾아 넣으세요. 안정성과 ROE를 계산해 드립니다. (단위: 억원)</p><div class="g">${[['ca','유동자산'],['cl','유동부채'],['li','부채총계'],['eq','자본총계']].map(k=>fld(k[0],k[1],d)).join('')}</div><div class="k" id="bs" style="margin-top:20px"></div><small id="sv" role="status"></small>`;
+ $('v').innerHTML=h;bind(c.code,()=>bs(c.code));bs(c.code);const b=$('calc');if(b)b.onclick=()=>{fin(c.code)?(route(),scrollTo(0,0)):msg('2024년과 2025년의 매출, 영업이익을 모두 넣어 주세요.')}}
+const fld=(k,n,d)=>`<label>${n}<input id="f-${k}" data-k="${k}" inputmode="text" autocomplete="off" value="${esc(d[k]??'')}"></label>`;
+function bind(c,f){$('v').querySelectorAll('[data-k]').forEach(e=>e.oninput=()=>{put(c,e.dataset.k,e.value);f&&f()})}
+function bs(c){const d=D(c),X=DART[c],n=k=>{if(!X)return num(d[k]);const v=X.b[['ca','cl','li','eq'].indexOf(k)];return v==null?null:v/100},F=fin(c),ni=F?.y[2][3],q=(a,b)=>a!=null&&b>0?pc(a/b):'-';
+ $('bs').innerHTML=[['유동비율',q(n('ca'),n('cl')),'1년 안에 갚을 빚에 비해 1년 안에 현금이 될 자산이 얼마나 있는지. 유동자산 ÷ 유동부채'],['부채비율',q(n('li'),n('eq')),'자기 돈에 비해 빚이 얼마나 많은지. 부채총계 ÷ 자본총계'],['ROE',q(ni==null?null:ni/100,n('eq')),'주주의 돈으로 얼마를 벌었는지. 순이익 ÷ 기말 자본총계로 간단히 계산합니다.']].map(k=>`<div><h3>${k[0]}</h3><strong>${k[1]}</strong><span class="s">${k[2]}</span></div>`).join('')}
+
+const sel={};
+function vs(c){const all=c.sec.co.map(x=>x[0]);if(live&&all.some(k=>!DART[k]&&!ERR[k])){$('v').innerHTML='<p class="s" role="status">DART에서 경쟁사 숫자를 모으는 중입니다. 처음에는 시간이 조금 걸려요.</p>';return}
+ const peers=c.sec.co.map(x=>ALL[x[0]]).filter(x=>x.code!==c.code),ok=peers.filter(x=>fin(x.code));
+ let h='';if(!fin(c.code))h='<p class="find">먼저 이 기업의 숫자를 넣어 주세요</p><p>숫자 읽기 단계에서 2024년과 2025년 매출, 영업이익을 입력하면 비교할 수 있습니다.</p>';
+ else if(!ok.length)h='<p class="find">비교할 경쟁사의 숫자가 아직 없습니다</p><p>순위에서 경쟁사를 열어 숫자를 입력하면 여기에 나타납니다.</p>';
+ else{const S=sel[c.code]=(sel[c.code]||ok.slice(0,3).map(x=>x.code)).filter(k=>fin(k)),L=[c,...ok.filter(x=>S.includes(x.code))];
+ const best=[...L].sort((a,b)=>{const f=x=>{const r=fin(x.code).y[2];return r[2]/r[0]};return f(b)-f(a)})[0];
+ h=`<p class="find">${L.length>1?`2025년 영업이익률은 ${L.length}곳 중 ${esc(best.name)} 쪽이 가장 높습니다`:'비교할 경쟁사를 골라 주세요'}</p><div class="pick" role="group" aria-label="비교할 경쟁사">${ok.map(x=>`<button data-p="${x.code}" aria-pressed="${S.includes(x.code)}">${esc(x.name)}</button>`).join('')}</div>`;
+ const M=[['매출',r=>r[0],won,'규모 비교. 클수록 좋은 것은 아니지만 협상력과 고정비 부담에 영향을 줍니다.'],['매출 증가율',(r,p)=>r[0]/p[0]-1,pc,'전년보다 얼마나 컸는지'],['매출총이익률',r=>r[1]==null?null:r[1]/r[0],pc,'제품의 힘과 원가 경쟁력'],['영업이익률',r=>r[2]/r[0],pc,'본업의 수익성'],['순이익률',r=>r[3]==null?null:r[3]/r[0],pc,'모든 비용과 세금을 뺀 뒤 남은 비율'],['매출 대비 영업현금흐름',r=>r[5]==null?null:r[5]/r[0],pc,'매출이 실제 현금으로 얼마나 들어왔는지']];
+ if(L.some(x=>DART[x.code])){const B=(i,j)=>(r,p,F)=>F.b&&F.b[i]!=null&&F.b[j]>0?F.b[i]/F.b[j]:null;M.push(['부채비율',B(2,3),pc,'자기 돈에 비해 빚이 얼마나 많은지. 낮을수록 안정적입니다.'],['유동비율',B(0,1),pc,'1년 안에 갚을 빚을 감당할 힘. 높을수록 여유가 있습니다.'])};
+ h+=M.map(m=>`<div class="cm"><h3>${m[0]}</h3><small>${m[3]}</small>${bars(L.map((x,i)=>{const F=fin(x.code);return[x.name,m[1](F.y[2],F.y[1],F),i>0]}),m[2])}</div>`).join('');
+ if(live&&L.some(x=>DART[x.code])&&L.some(x=>!DART[x.code]))h+=`<p class="s" style="margin-top:20px"><b>DART 숫자가 아닌 기업:</b> ${L.filter(x=>!DART[x.code]).map(x=>esc(x.name)).join(', ')}. 순이익 기준이 달라 조금 어긋날 수 있습니다.</p>`;
+ h+='<p class="s" style="margin-top:20px">모두 2025년 연간 기준입니다. 진한 막대가 지금 보는 기업, 빨간 막대는 음수입니다.</p>';
+ if(c.sec.id==='auto')h+='<p>현대차는 할부금융을, 현대모비스는 부품을 함께 봐야 하므로 사업 구조가 다르다는 점을 전제로 비교하세요.</p>';
+ h+=`<h2>비교에서 결론 만들기</h2><p>가장 차이가 큰 지표 하나를 고르고, 그 차이가 사업 구조 때문인지 경영 성과 때문인지 적어 보세요.</p><label>비교해서 알게 된 점<textarea data-k="cmp" id="f-cmp">${esc(D(c.code).cmp??'')}</textarea></label><small id="sv" role="status"></small>`}
+ $('v').innerHTML=h;bind(c.code);$('v').querySelectorAll('[data-p]').forEach(b=>b.onclick=()=>{const a=sel[c.code],k=b.dataset.p;sel[c.code]=a.includes(k)?a.filter(x=>x!==k):[...a,k];vs(c);$('v').querySelector(`[data-p="${k}"]`)?.focus()})}
+
+const NQ=[['why','가장 눈에 띄는 숫자 변화와 그 이유','예: 영업이익률이 떨어졌는데, 주석을 보니 어떤 비용이 늘었다'],['task','재무/회계팀이라면 풀어야 할 과제','예: 재고가 늘었으니 평가손실 기준과 운전자본 관리가 중요하다'],['fit','그 과제에 내 경험이 도움이 되는 점','수업, 자격증, 아르바이트, 프로젝트 경험을 구체적으로'],['src','확인한 공시와 페이지','예: 2025년 사업보고서, 연결손익계산서']];
+function note(c){const d=D(c.code);$('v').innerHTML=`<p class="find">세 가지를 채우면 자소서 한 문단의 뼈대가 됩니다</p>${NQ.map(q=>`<label style="margin-top:20px">${q[1]}<textarea id="f-${q[0]}" data-k="${q[0]}" placeholder="${q[2]}">${esc(d[q[0]]??'')}</textarea></label>`).join('')}<p style="margin-top:12px"><small id="sv" role="status"></small></p><button class="back" id="cp">노트 전체 복사</button><p class="s">노트는 지금 쓰는 브라우저에만 저장됩니다. 다른 기기에서는 보이지 않고, 인터넷 사용 기록을 지우면 사라질 수 있어요.</p>`;bind(c.code);
+ $('cp').onclick=async()=>{const x=D(c.code),t=c.name+'\n\n'+[...NQ,['cmp','비교해서 알게 된 점']].filter(q=>x[q[0]]).map(q=>q[1]+'\n'+x[q[0]]).join('\n\n');try{await navigator.clipboard.writeText(t);msg('복사했습니다')}catch(e){msg('복사하지 못했어요. 글을 길게 눌러 복사해 주세요.')}}}
+
+function home(s){$('home').hidden=false;$('co').hidden=true;$('secs').innerHTML=SEC.map(x=>`<button data-s="${x.id}" aria-pressed="${x===s}">${x.n}</button>`).join('');
+ $('secs').querySelectorAll('button').forEach(b=>b.onclick=()=>location.hash=b.dataset.s);const on=$('secs').querySelector('[aria-pressed=true]');$('secs').scrollLeft=on.offsetLeft-$('secs').offsetLeft-20;
+ $('st').textContent=s.n+' 시가총액 순위';const k=s.co.filter(x=>fin(x[0])).length;$('sn').textContent=live?'모든 기업의 숫자를 DART에서 바로 가져옵니다.':k?`${k}곳은 바로 분석할 수 있고, 나머지는 DART 숫자를 직접 넣으면 됩니다.`:'이 산업은 시총 순위만 담았습니다. 기업을 눌러 DART 숫자를 넣으면 분석됩니다.';
+ const m=s.co[0][2];$('list').innerHTML=s.co.map((x,i)=>`<button class="row" data-c="${x[0]}"><span class="n">${i+1}</span><span><b>${esc(x[1])}</b> <small>${live||fin(x[0])?'분석 가능':'직접 입력'}</small></span><span class="c">${cap(x[2])}</span><span class="t"><i class="bar ${live||fin(x[0])?'':'dim'}" style="width:${x[2]/m*100}%"></i></span></button>`).join('');
+ $('list').querySelectorAll('button').forEach(b=>b.onclick=()=>location.hash='c-'+b.dataset.c)}
+function route(){const h=location.hash.slice(1),m=h.match(/^c-([0-9A-Z]{6})(?:-(vs|note))?$/),c=m&&ALL[m[1]];
+ if(!c)return home(SEC.find(s=>s.id===h)||SEC[0]);
+ $('home').hidden=true;$('co').hidden=false;$('back').textContent='← '+c.sec.n+' 순위로';$('back').onclick=()=>location.hash=c.sec.id;
+ $('cn').textContent=c.name;$('cd').textContent=`${INFO[c.code]?INFO[c.code][0]+'. ':''}${c.sec.n} ${c.rank}위, 시가총액 ${cap(c.cap)}원`;
+ $('stops').querySelectorAll('button').forEach(b=>{b.setAttribute('aria-pressed',b.dataset.v===(m[2]||''));b.onclick=()=>location.hash='c-'+c.code+(b.dataset.v?'-'+b.dataset.v:'')});
+ const show=()=>(m[2]==='vs'?vs:m[2]==='note'?note:read)(c),here=location.hash;
+ if(live&&m[2]!=='note'){const need=(m[2]==='vs'?c.sec.co.map(x=>x[0]):[c.code]).filter(k=>!DART[k]&&!ERR[k]);
+  if(need.length)load(c.code).then(()=>Promise.all(need.map(load))).then(()=>{if(location.hash===here&&!typing())show()})}
+ show()}
+let last='';addEventListener('hashchange',()=>{route();const k=location.hash.slice(0,9);if(k!==last)scrollTo(0,0);last=k});route();
+}
+</script></body></html>
